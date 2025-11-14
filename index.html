@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>The Interstate Invitational – Trip Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1b16;
+      --bg-elevated: #13231d;
+      --accent: #f8c247;
+      --accent-soft: rgba(248, 194, 71, 0.1);
+      --text: #f5f5f5;
+      --muted: #9aa29d;
+      --danger: #ff6b6b;
+      --border: #24332d;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #173528 0, #050908 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      background: radial-gradient(circle at 30% 0%, #1b3c28 0, #07120f 60%);
+      box-shadow: 0 0 0 3px rgba(248, 194, 71, 0.15);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .title-block .tagline {
+      margin: 4px 0 2px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .title-block .meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .card {
+      background: rgba(11, 25, 18, 0.96);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: linear-gradient(
+        135deg,
+        rgba(248, 194, 71, 0.06),
+        rgba(9, 18, 15, 0.9)
+      );
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(248, 194, 71, 0.35);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2 span {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .section-description {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 2fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 800px) {
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: row;
+        align-items: center;
+      }
+      .title-block h1 {
+        font-size: 20px;
+      }
+      .app-shell {
+        padding-inline: 12px;
+      }
+    }
+
+    form {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    input[type="date"],
+    input[type="time"] {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #050b09;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    input::placeholder {
+      color: #4b5952;
+    }
+
+    .inline-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(
+        135deg,
+        #f8c247 0%,
+        #f3a93c 40%,
+        #e98c34 100%
+      );
+      color: #1a1306;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(255, 107, 107, 0.7);
+      box-shadow: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead {
+      background: rgba(8, 18, 14, 0.9);
+    }
+
+    th,
+    td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #1a2621;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(6, 14, 11, 0.7);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pill-paid {
+      background: rgba(123, 237, 159, 0.16);
+      color: #7bed9f;
+      border: 1px solid rgba(123, 237, 159, 0.6);
+    }
+
+    .pill-unpaid {
+      background: rgba(255, 107, 107, 0.16);
+      color: #ff8787;
+      border: 1px solid rgba(255, 107, 107, 0.6);
+    }
+
+    .tiny {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .subtle-highlight {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px dashed rgba(248, 194, 71, 0.45);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="logo">TII</div>
+      <div class="title-block">
+        <h1>The Interstate Invitational</h1>
+        <p class="tagline">Ryder Cup–style guys' golf trip • 2026 Edition</p>
+        <p class="meta">
+          Tentative dates: August 14–16, 2026 • Northern Michigan / Wisconsin
+          Dells (TBD)
+        </p>
+      </div>
+    </header>
+
+    <!-- Top stats -->
+    <section class="card">
+      <div class="flex-between">
+        <div>
+          <h2>
+            Trip Overview
+            <span>Quick snapshot for the boys</span>
+          </h2>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Attendees</div>
+          <div class="stat-value" id="stat-attendees">0</div>
+          <div class="stat-sub">Total players currently in</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Activities</div>
+          <div class="stat-value" id="stat-activities">0</div>
+          <div class="stat-sub">Rounds, lodging, dinners, etc.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Trip Cost / Person</div>
+          <div class="stat-value" id="stat-cost-per-person">$0</div>
+          <div class="stat-sub">Sum of all activities per person</div>
+        </div>
+      </div>
+      <div class="subtle-highlight">
+        This page saves automatically in your browser (local storage). Open it
+        on the same device to keep everything in sync. If you want GitHub
+        / multi-device sync later, we can wire that up too.
+      </div>
+    </section>
+
+    <!-- Attendees -->
+    <section class="card">
+      <h2>
+        Attendees
+        <span>Who’s in for the trip</span>
+      </h2>
+      <p class="section-description">
+        Add the crew here. You can mark whether they’ve paid their share once
+        money starts moving.
+      </p>
+
+      <div class="section-grid">
+        <form id="attendee-form">
+          <div>
+            <label for="attendee-name">Name</label>
+            <input
+              id="attendee-name"
+              type="text"
+              placeholder="e.g., Jake Elbe"
+              required
+            />
+          </div>
+          <div>
+            <label for="attendee-notes">Notes (optional)</label>
+            <input
+              id="attendee-notes"
+              type="text"
+              placeholder="Handicap, team, etc."
+            />
+          </div>
+          <div>
+            <label>Status</label>
+            <div class="inline-fields">
+              <button type="submit" class="btn">+ Add Attendee</button>
+              <button
+                type="button"
+                class="btn-secondary"
+                id="clear-attendees-btn"
+              >
+                Clear All
+              </button>
+            </div>
+            <div class="tiny">Payment status can be toggled in the table.</div>
+          </div>
+        </form>
+
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="attendees-body">
+              <tr>
+                <td colspan="4">No attendees yet – start adding the boys.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activities -->
+    <section class="card">
+      <h2>
+        Activities
+        <span>Rounds, lodging, dinners & more</span>
+      </h2>
+      <p class="section-description">
+        Each activity’s cost is entered <strong>per person</strong>. The app
+        auto-sums everything to give you total trip cost per head.
+      </p>
+
+      <div class="section-grid">
+        <form id="activity-form">
+          <div>
+            <label for="activity-name">Activity Name</label>
+            <input
+              id="activity-name"
+              type="text"
+              placeholder="e.g., Round 1 – Best Ball at Wild Rock"
+              required
+            />
+          </div>
+
+          <div class="inline-fields">
+            <div>
+              <label for="activity-start">Date & Time</label>
+              <input id="activity-start" type="datetime-local" />
+            </div>
+            <div>
+              <label for="activity-location">Location</label>
+              <input
+                id="activity-location"
+                type="text"
+                placeholder="Course / restaurant / Airbnb"
+              />
+            </div>
+          </div>
+
+          <div class="inline-fields">
+            <div>
+              <label for="activity-cost">Cost / Person (USD)</label>
+              <input
+                id="activity-cost"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="e.g., 125"
+                required
+              />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <div class="inline-fields">
+                <button type="submit" class="btn">+ Add Activity</button>
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  id="clear-activities-btn"
+                >
+                  Clear All
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Activity</th>
+                <th>Date/Time</th>
+                <th>Location</th>
+                <th>Cost/Person</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="activities-body">
+              <tr>
+                <td colspan="5">
+                  No activities planned yet – add rounds, lodging, and dinners.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tiny" id="activities-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Payment summary -->
+    <section class="card">
+      <h2>
+        Payment Overview
+        <span>Who has paid their share</span>
+      </h2>
+      <p class="section-description">
+        Use this as a quick reference for money tracking. For more detailed
+        stuff (individual side bets, skins, etc.) you can keep a separate Google
+        Sheet and just link it here.
+      </p>
+      <div class="flex-between">
+        <div id="payment-summary" class="subtle-highlight">
+          No payment data yet – add attendees and activities to see breakdown.
+        </div>
+        <div>
+          <button type="button" class="btn-secondary" id="export-json-btn">
+            Export Data
+          </button>
+        </div>
+      </div>
+      <div class="tiny">
+        Pro tip: Click “Export Data” and paste the JSON into a note or GitHub
+        Gist if you want a simple backup.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "tii-golf-trip-v1";
+
+      let state = {
+        attendees: [],
+        activities: [],
+      };
+
+      // --- DOM elements ---
+      const statAttendees = document.getElementById("stat-attendees");
+      const statActivities = document.getElementById("stat-activities");
+      const statCostPerPerson = document.getElementById("stat-cost-per-person");
+
+      const attendeesBody = document.getElementById("attendees-body");
+      const activitiesBody = document.getElementById("activities-body");
+      const activitiesSummary = document.getElementById("activities-summary");
+      const paymentSummary = document.getElementById("payment-summary");
+
+      const attendeeForm = document.getElementById("attendee-form");
+      const attendeeNameInput = document.getElementById("attendee-name");
+      const attendeeNotesInput = document.getElementById("attendee-notes");
+      const clearAttendeesBtn = document.getElementById("clear-attendees-btn");
+
+      const activityForm = document.getElementById("activity-form");
+      const activityNameInput = document.getElementById("activity-name");
+      const activityStartInput = document.getElementById("activity-start");
+      const activityLocationInput =
+        document.getElementById("activity-location");
+      const activityCostInput = document.getElementById("activity-cost");
+      const clearActivitiesBtn = document.getElementById(
+        "clear-activities-btn"
+      );
+
+      const exportJsonBtn = document.getElementById("export-json-btn");
+
+      // --- Storage helpers ---
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = {
+              attendees: [],
+              activities: [],
+            };
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+          state = {
+            attendees: Array.isArray(parsed.attendees)
+              ? parsed.attendees
+              : [],
+            activities: Array.isArray(parsed.activities)
+              ? parsed.activities
+              : [],
+          };
+        } catch (e) {
+          console.error("Error loading state", e);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error("Error saving state", e);
+        }
+      }
+
+      // --- Rendering ---
+      function formatCurrency(amount) {
+        if (isNaN(amount)) return "$0";
+        return "$" + amount.toFixed(0);
+      }
+
+      function formatDateTime(value) {
+        if (!value) return "";
+        try {
+          const d = new Date(value);
+          if (isNaN(d.getTime())) return "";
+          return d.toLocaleString(undefined, {
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        } catch {
+          return "";
+        }
+      }
+
+      function renderStats() {
+        const attendeeCount = state.attendees.length;
+        const activityCount = state.activities.length;
+        const costPerPerson = state.activities.reduce((sum, activity) => {
+          const c = Number(activity.costPerPerson) || 0;
+          return sum + c;
+        }, 0);
+
+        statAttendees.textContent = attendeeCount;
+        statActivities.textContent = activityCount;
+        statCostPerPerson.textContent = formatCurrency(costPerPerson);
+      }
+
+      function renderAttendees() {
+        if (!state.attendees.length) {
+          attendeesBody.innerHTML =
+            '<tr><td colspan="4">No attendees yet – start adding the boys.</td></tr>';
+          return;
+        }
+
+        attendeesBody.innerHTML = "";
+        state.attendees.forEach((att, index) => {
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          tdName.textContent = att.name || "Player";
+
+          const tdNotes = document.createElement("td");
+          tdNotes.textContent = att.notes || "";
+
+          const tdStatus = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className =
+            "pill " + (att.paid ? "pill-paid" : "pill-unpaid");
+          pill.textContent = att.paid ? "Paid" : "Unpaid";
+          pill.style.cursor = "pointer";
+          pill.title = "Click to toggle paid/unpaid";
+          pill.addEventListener("click", () => {
+            state.attendees[index].paid = !state.attendees[index].paid;
+            saveState();
+            renderAll();
+          });
+          tdStatus.appendChild(pill);
+
+          const tdActions = document.createElement("td");
+          const removeBtn = document.createElement("button");
+          removeBtn.className = "btn-danger";
+          removeBtn.type = "button";
+          removeBtn.textContent = "Remove";
+          removeBtn.addEventListener("click", () => {
+            state.attendees.splice(index, 1);
+            saveState();
+            renderAll();
+          });
+          tdActions.appendChild(removeBtn);
+
+          tr.appendChild(tdName);
+          tr.appendChild(tdNotes);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdActions);
+
+          attendeesBody.appendChild(tr);
+        });
+      }
+
+      function renderActivities() {
+        if (!state.activities.length) {
+          activitiesBody.innerHTML =
+            '<tr><td colspan="5">No activities planned yet – add rounds, lodging, and dinners.</td></tr>';
+          activitiesSummary.textContent = "";
+          return;
+        }
+
+        activitiesBody.innerHTML = "";
+        let totalCost = 0;
+
+        state.activities.forEach((act, index) => {
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          tdName.textContent = act.name || "Activity";
+
+          const tdTime = document.createElement("td");
+          tdTime.textContent = formatDateTime(act.startDateTime);
+
+          const tdLocation = document.createElement("td");
+          tdLocation.textContent = act.location || "";
+
+          const tdCost = document.createElement("td");
+          const cost = Number(act.costPerPerson) || 0;
+          totalCost += cost;
+          tdCost.textContent = formatCurrency(cost);
+
+          const tdActions = document.createElement("td");
+          const removeBtn = document.createElement("button");
+          removeBtn.className = "btn-danger";
+          removeBtn.type = "button";
+          removeBtn.textContent = "Remove";
+          removeBtn.addEventListener("click", () => {
+            state.activities.splice(index, 1);
+            saveState();
+            renderAll();
+          });
+          tdActions.appendChild(removeBtn);
+
+          tr.appendChild(tdName);
+          tr.appendChild(tdTime);
+          tr.appendChild(tdLocation);
+          tr.appendChild(tdCost);
+          tr.appendChild(tdActions);
+
+          activitiesBody.appendChild(tr);
+        });
+
+        activitiesSummary.textContent = `Total of ${
+          state.activities.length
+        } activities • Trip cost per person: ${formatCurrency(totalCost)}`;
+      }
+
+      function renderPaymentSummary() {
+        const totalAttendees = state.attendees.length;
+        if (!totalAttendees) {
+          paymentSummary.textContent =
+            "Add attendees and activities to see a simple payment overview.";
+          return;
+        }
+
+        const totalCostPerPerson = state.activities.reduce((sum, act) => {
+          const c = Number(act.costPerPerson) || 0;
+          return sum + c;
+        }, 0);
+
+        const fullyPaid = state.attendees.filter((a) => a.paid).length;
+        const unpaid = totalAttendees - fullyPaid;
+
+        const totalDue = totalCostPerPerson * totalAttendees;
+        const paidAmount = fullyPaid * totalCostPerPerson;
+        const remaining = totalDue - paidAmount;
+
+        paymentSummary.innerHTML = `
+          <strong>${fullyPaid}/${totalAttendees}</strong> players marked as <strong>paid</strong>.<br/>
+          Trip cost per person: <strong>${formatCurrency(
+            totalCostPerPerson
+          )}</strong><br/>
+          Total collected: <strong>${formatCurrency(
+            paidAmount
+          )}</strong> • Remaining: <strong>${formatCurrency(remaining)}</strong>${
+          unpaid
+            ? `<br/><span style="opacity:0.8;">(${unpaid} still outstanding)</span>`
+            : ""
+        }
+        `;
+      }
+
+      function renderAll() {
+        renderStats();
+        renderAttendees();
+        renderActivities();
+        renderPaymentSummary();
+      }
+
+      // --- Event handlers ---
+      attendeeForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = attendeeNameInput.value.trim();
+        if (!name) return;
+        const notes = attendeeNotesInput.value.trim();
+
+        state.attendees.push({
+          name,
+          notes,
+          paid: false,
+        });
+
+        attendeeNameInput.value = "";
+        attendeeNotesInput.value = "";
+        saveState();
+        renderAll();
+      });
+
+      clearAttendeesBtn.addEventListener("click", () => {
+        if (
+          !state.attendees.length ||
+          !confirm("Remove all attendees? This cannot be undone.")
+        )
+          return;
+        state.attendees = [];
+        saveState();
+        renderAll();
+      });
+
+      activityForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = activityNameInput.value.trim();
+        if (!name) return;
+        const loc = activityLocationInput.value.trim();
+        const start = activityStartInput.value;
+        const cost = Number(activityCostInput.value);
+        if (isNaN(cost)) return;
+
+        state.activities.push({
+          name,
+          location: loc,
+          startDateTime: start,
+          costPerPerson: cost,
+        });
+
+        activityNameInput.value = "";
+        activityLocationInput.value = "";
+        activityStartInput.value = "";
+        activityCostInput.value = "";
+        saveState();
+        renderAll();
+      });
+
+      clearActivitiesBtn.addEventListener("click", () => {
+        if (
+          !state.activities.length ||
+          !confirm("Remove all activities? This cannot be undone.")
+        )
+          return;
+        state.activities = [];
+        saveState();
+        renderAll();
+      });
+
+      exportJsonBtn.addEventListener("click", () => {
+        const dataStr =
+          "data:text/json;charset=utf-8," +
+          encodeURIComponent(JSON.stringify(state, null, 2));
+        const a = document.createElement("a");
+        a.setAttribute("href", dataStr);
+        a.setAttribute("download", "interstate-invitational-trip-data.json");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      // --- Initialize ---
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
